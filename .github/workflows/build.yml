@@ -17,11 +17,13 @@ jobs:
       - name: Instalar NDK e CMake
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;28.2.13676358" "cmake;3.22.1"
 
-      - name: Compilar
+       - name: Compilar
         run: |
+          find . -name gradlew
           cd "$(dirname "$(find . -name gradlew | head -n 1)")"
+          pwd
           chmod +x gradlew
-          ./gradlew assembleVcsDebug
+          ./gradlew assembleDebug
 
       - uses: actions/upload-artifact@v4
         with:
