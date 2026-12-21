@@ -1,0 +1,30 @@
+name: Compilar VCS
+on: workflow_dispatch
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Instalar NDK e CMake
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;28.2.13676358" "cmake;3.22.1"
+
+      - name: Compilar
+        run: |
+          cd "$(dirname "$(find . -name gradlew | head -n 1)")"
+          chmod +x gradlew
+          ./gradlew assembleVcsDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VCS-APK
+          path: '**/*.apk'
+          if-no-files-found: error
